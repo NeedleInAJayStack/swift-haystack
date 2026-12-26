@@ -1,10 +1,16 @@
 name: Lint
 on: pull_request
-
 jobs:
-  Lint:
-    runs-on: macos-latest
+  format:
+    name: Format linting
+    runs-on: ubuntu-latest
+    container: swift:latest
     steps:
-      - uses: actions/checkout@v4
-      - name: SwiftFormat
-        run: swiftformat --lint . --reporter github-actions-log
+    - name: Checkout
+      uses: actions/checkout@v4
+    - name: Format
+      run: |
+        swift format lint \
+          --parallel \
+          --recursive \
+          ./
