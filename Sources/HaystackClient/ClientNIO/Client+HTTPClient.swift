@@ -1,9 +1,9 @@
 #if ClientNIO
-import AsyncHTTPClient
-import Foundation
-import NIO
+  import AsyncHTTPClient
+  import Foundation
+  import NIO
 
-public extension Client {
+  extension Client {
     /// Create a Haystack API Client that uses a NIO-based HTTP client.
     ///
     /// - Parameters:
@@ -12,21 +12,21 @@ public extension Client {
     ///   - password: The password to authenticate with
     ///   - format: The transfer data format. Defaults to `zinc` to reduce data transfer.
     ///   - eventLoopGroup: The event loop group on which to create request callbacks
-    convenience init(
-        baseUrl: String,
-        username: String,
-        password: String,
-        format: DataFormat = .zinc,
-        httpClient: HTTPClient
+    public convenience init(
+      baseUrl: String,
+      username: String,
+      password: String,
+      format: DataFormat = .zinc,
+      httpClient: HTTPClient
     ) throws {
-        let fetcher = httpClient.haystackFetcher()
-        try self.init(
-            baseUrl: baseUrl,
-            username: username,
-            password: password,
-            format: format,
-            fetcher: fetcher
-        )
+      let fetcher = httpClient.haystackFetcher()
+      try self.init(
+        baseUrl: baseUrl,
+        username: username,
+        password: password,
+        format: format,
+        fetcher: fetcher
+      )
     }
-}
+  }
 #endif
