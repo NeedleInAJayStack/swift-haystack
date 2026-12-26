@@ -23,6 +23,59 @@ struct ListTests {
         #expect(try JSONDecoder().decode(List.self, from: decodedData) == value)
     }
 
+    @Test func jsonCoding_allTypes() throws {
+        let value = try List([
+            null,
+            true,
+            false,
+            Number(42),
+            Number(12.5, unit: "kWh"),
+            Number.infinity,
+            "abc",
+            marker,
+            na,
+            remove,
+            Coord(latitude: 40, longitude: -111.84),
+            Date(year: 2020, month: 1, day: 2),
+            Time(hour: 7, minute: 8, second: 9),
+            DateTime(year: 2020, month: 1, day: 2, hour: 3, minute: 4, second: 5, gmtOffset: 0, timezone: DateTime.utcName),
+            Ref("123-abc", dis: "Name"),
+            Symbol("tagName"),
+            Uri("https://project-haystack.org/"),
+            XStr(type: "Span", val: "today"),
+            Dict(["nested": true]),
+            List([Number(1), "two"]),
+            GridBuilder().addCol(name: "a").addRow(["a": "b"]).toGrid(),
+        ])
+
+        let encodedData = try JSONEncoder().encode(value)
+        #expect(try JSONDecoder().decode(List.self, from: encodedData) == value)
+    }
+
+    @Test func jsonDecoding_unknownKindThrows() throws {
+        let data = try #require(#"[{"_kind":"unknown"}]"#.data(using: .utf8))
+        #expect(throws: DecodingError.self) {
+            try JSONDecoder().decode(List.self, from: data)
+        }
+    }
+
+    @Test func jsonDecoding_malformedKnownKindThrows() throws {
+        let badRef = try #require(#"[{"_kind":"ref","val":"bad!","dis":null}]"#.data(using: .utf8))
+        #expect(throws: DecodingError.self) {
+            try JSONDecoder().decode(List.self, from: badRef)
+        }
+
+        let badDateTime = try #require(#"[{"_kind":"dateTime","val":"not-a-date"}]"#.data(using: .utf8))
+        #expect(throws: DecodingError.self) {
+            try JSONDecoder().decode(List.self, from: badDateTime)
+        }
+
+        let nonStringKind = try #require(#"[{"_kind":123}]"#.data(using: .utf8))
+        #expect(throws: DecodingError.self) {
+            try JSONDecoder().decode(List.self, from: nonStringKind)
+        }
+    }
+
     @Test func toZinc() throws {
         #expect(
             List([
