@@ -34,20 +34,16 @@ public extension List {
             throw DecodingError.typeMismatch(
                 Self.self,
                 .init(
-                    codingPath: [],
+                    codingPath: decoder.codingPath,
                     debugDescription: "List representation must be an array"
                 )
             )
         }
 
         var elements = [any Val]()
-        containerLoop: while !container.isAtEnd {
-            typeLoop: for type in ValType.allCases {
-                if let val = try? container.decode(type.type) {
-                    elements.append(val)
-                    break typeLoop
-                }
-            }
+        while !container.isAtEnd {
+            let elementDecoder = try container.superDecoder()
+            elements.append(try ValType.decodeVal(from: elementDecoder))
         }
         self.elements = elements
     }

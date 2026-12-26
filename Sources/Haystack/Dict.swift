@@ -74,7 +74,7 @@ public struct Dict: Val {
 
 // Dict + Codable
 public extension Dict {
-    internal static let kindValue = "dateTime"
+    internal static let kindValue = "dict"
 
     /// Read from decodable data
     /// See [JSON format](https://project-haystack.org/doc/docHaystack/Json#dict)
@@ -83,35 +83,31 @@ public extension Dict {
             throw DecodingError.typeMismatch(
                 Self.self,
                 .init(
-                    codingPath: [],
+                    codingPath: decoder.codingPath,
                     debugDescription: "Dict representation must be an object"
                 )
             )
         }
 
-        var elements = [String: any Val]()
-        containerLoop: for key in container.allKeys {
-            if key.stringValue == "_kind" {
-                guard
-                    let value = try? container.decode(String.self, forKey: key),
-                    value == Self.kindValue
-                else {
-                    throw DecodingError.typeMismatch(
-                        Self.self,
-                        .init(
-                            codingPath: [key],
-                            debugDescription: "Expected `_kind` to have value `\"\(Self.kindValue)\"`"
-                        )
+        if container.contains(DictCodingKey._kind) {
+            guard
+                let value = try? container.decode(String.self, forKey: DictCodingKey._kind),
+                value == Self.kindValue
+            else {
+                throw DecodingError.typeMismatch(
+                    Self.self,
+                    .init(
+                        codingPath: container.codingPath + [DictCodingKey._kind],
+                        debugDescription: "Expected `_kind` to have value `\"\(Self.kindValue)\"`"
                     )
-                }
-            } else {
-                typeLoop: for type in ValType.allCases {
-                    if let val = try? container.decode(type.type, forKey: key) {
-                        elements[key.stringValue] = val
-                        break typeLoop
-                    }
-                }
+                )
             }
+        }
+
+        var elements = [String: any Val]()
+        for key in container.allKeys where key.stringValue != DictCodingKey._kind.stringValue {
+            let valueDecoder = try container.superDecoder(forKey: key)
+            elements[key.stringValue] = try ValType.decodeVal(from: valueDecoder)
         }
         self.elements = elements
     }
@@ -136,12 +132,18 @@ public extension Dict {
     }
 
     private struct DictCodingKey: CodingKey {
+        static let _kind = DictCodingKey("_kind")
+
         let stringValue: String
         let intValue: Int?
 
-        init?(stringValue: String) {
+        init(_ stringValue: String) {
             self.stringValue = stringValue
             intValue = Int(stringValue)
+        }
+
+        init?(stringValue: String) {
+            self.init(stringValue)
         }
 
         init?(intValue: Int) {

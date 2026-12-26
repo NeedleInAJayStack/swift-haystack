@@ -67,3 +67,79 @@ public enum ValType: String, CaseIterable, Sendable {
         }
     }
 }
+
+extension ValType {
+    private enum KindCodingKey: CodingKey {
+        case _kind
+    }
+
+    static func decodeVal(from decoder: Decoder) throws -> any Val {
+        if let keyed = try? decoder.container(keyedBy: KindCodingKey.self) {
+            guard keyed.contains(._kind) else {
+                return try Haystack.Dict(from: decoder)
+            }
+
+            let kind = try keyed.decode(String.self, forKey: ._kind)
+            do {
+                switch kind {
+                case Haystack.Coord.kindValue: return try Haystack.Coord(from: decoder)
+                case Haystack.Date.kindValue: return try Haystack.Date(from: decoder)
+                case Haystack.DateTime.kindValue: return try Haystack.DateTime(from: decoder)
+                case Haystack.Dict.kindValue: return try Haystack.Dict(from: decoder)
+                case Haystack.Grid.kindValue: return try Haystack.Grid(from: decoder)
+                case Haystack.Marker.kindValue: return try Haystack.Marker(from: decoder)
+                case Haystack.NA.kindValue: return try Haystack.NA(from: decoder)
+                case Haystack.Number.kindValue: return try Haystack.Number(from: decoder)
+                case Haystack.Ref.kindValue: return try Haystack.Ref(from: decoder)
+                case Haystack.Remove.kindValue: return try Haystack.Remove(from: decoder)
+                case Haystack.Symbol.kindValue: return try Haystack.Symbol(from: decoder)
+                case Haystack.Time.kindValue: return try Haystack.Time(from: decoder)
+                case Haystack.Uri.kindValue: return try Haystack.Uri(from: decoder)
+                case Haystack.XStr.kindValue: return try Haystack.XStr(from: decoder)
+                default:
+                    throw DecodingError.dataCorruptedError(
+                        forKey: ._kind,
+                        in: keyed,
+                        debugDescription: "Unknown Haystack `_kind`: `\"\(kind)\"`"
+                    )
+                }
+            } catch let error as DecodingError {
+                throw error
+            } catch {
+                throw DecodingError.dataCorrupted(
+                    .init(
+                        codingPath: decoder.codingPath,
+                        debugDescription: "Failed to decode Haystack `\(kind)` value",
+                        underlyingError: error
+                    )
+                )
+            }
+        }
+
+        if (try? decoder.unkeyedContainer()) != nil {
+            return try Haystack.List(from: decoder)
+        }
+
+        let single = try decoder.singleValueContainer()
+        if single.decodeNil() {
+            return null
+        }
+        if let bool = try? single.decode(Swift.Bool.self) {
+            return bool
+        }
+        if let number = try? single.decode(Double.self) {
+            return Haystack.Number(number)
+        }
+        if let string = try? single.decode(String.self) {
+            return string
+        }
+
+        throw DecodingError.typeMismatch(
+            (any Val).self,
+            .init(
+                codingPath: decoder.codingPath,
+                debugDescription: "Value could not be decoded as any Haystack `Val`"
+            )
+        )
+    }
+}

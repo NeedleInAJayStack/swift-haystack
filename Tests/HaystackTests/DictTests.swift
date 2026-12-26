@@ -24,6 +24,43 @@ struct DictTests {
         #expect(try JSONDecoder().decode(Dict.self, from: decodedData) == value)
     }
 
+    @Test func jsonDecoding_dictKind() throws {
+        let emptyData = try #require(#"{"_kind":"dict"}"#.data(using: .utf8))
+        #expect(try JSONDecoder().decode(Dict.self, from: emptyData) == Dict.empty())
+
+        let taggedData = try #require(#"{"_kind":"dict","str":"abc"}"#.data(using: .utf8))
+        #expect(try JSONDecoder().decode(Dict.self, from: taggedData) == Dict(["str": "abc"]))
+    }
+
+    @Test func jsonDecoding_dateTimeKindRejected() throws {
+        let data = try #require(#"{"_kind":"dateTime","val":"2020-01-02T03:04:05Z"}"#.data(using: .utf8))
+        #expect(throws: DecodingError.self) {
+            try JSONDecoder().decode(Dict.self, from: data)
+        }
+
+        let badDateTime = try #require(#"{"a":1,"_kind":"dateTime","val":"not-a-date"}"#.data(using: .utf8))
+        #expect(throws: DecodingError.self) {
+            try JSONDecoder().decode(Dict.self, from: badDateTime)
+        }
+    }
+
+    @Test func jsonDecoding_invalidMemberValueThrows() throws {
+        let unknownKind = try #require(#"{"bad":{"_kind":"unknown"}}"#.data(using: .utf8))
+        #expect(throws: DecodingError.self) {
+            try JSONDecoder().decode(Dict.self, from: unknownKind)
+        }
+
+        let malformedRef = try #require(#"{"bad":{"_kind":"ref","val":"bad!","dis":null}}"#.data(using: .utf8))
+        #expect(throws: DecodingError.self) {
+            try JSONDecoder().decode(Dict.self, from: malformedRef)
+        }
+
+        let malformedDateTime = try #require(#"{"bad":{"_kind":"dateTime","val":"not-a-date"}}"#.data(using: .utf8))
+        #expect(throws: DecodingError.self) {
+            try JSONDecoder().decode(Dict.self, from: malformedDateTime)
+        }
+    }
+
     @Test func toZinc() throws {
         #expect(
             Dict([
