@@ -4,14 +4,19 @@
   import HaystackClient
   import Testing
 
-  /// To use these tests, run a [Haxall](https://github.com/haxall/haxall) server and set the username and password
-  /// in the `HAYSTACK_USER` and `HAYSTACK_PASSWORD` environment variables
+  /// To use these tests, run a [Haxall](https://github.com/haxall/haxall) server and enable
+  @Suite(.disabled("Integration"))
   struct HaystackClientDarwinIntegration {
-    var client: Client = try! Client(
-      baseUrl: "http://localhost:8080/api/",
-      username: ProcessInfo.processInfo.environment["HAYSTACK_USER"] ?? "su",
-      password: ProcessInfo.processInfo.environment["HAYSTACK_PASSWORD"] ?? "su"
-    )
+    var client: Client = {
+      let host = ProcessInfo.processInfo.environment["HAYSTACK_URL"] ?? "http://localhost:8080/api/"
+      let username = ProcessInfo.processInfo.environment["HAYSTACK_USER"] ?? "su"
+      let password = ProcessInfo.processInfo.environment["HAYSTACK_PASSWORD"] ?? "su"
+      return try! Client(
+        baseUrl: host,
+        username: username,
+        password: password
+      )
+    }()
 
     @Test func closeAndOpen() async throws {
       try print(await client.close())
