@@ -1,4 +1,4 @@
 @available(macOS 10.15, *)
 protocol Authenticator {
-    func getAuthToken() async throws -> String
+  func getAuthToken() async throws -> String
 }
