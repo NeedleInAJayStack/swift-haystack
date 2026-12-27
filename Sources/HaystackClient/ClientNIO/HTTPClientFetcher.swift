@@ -2,7 +2,6 @@
   import AsyncHTTPClient
   import Foundation
   import NIO
-  import NIOFoundationCompat
 
   extension HTTPClient {
     func haystackFetcher() -> HTTPClientFetcher {
@@ -28,7 +27,7 @@
       case .POST(let contentType, let data):
         httpClientRequest.method = .POST
         httpClientRequest.headers.add(name: HTTPHeader.contentType, value: contentType)
-        httpClientRequest.body = .bytes(ByteBuffer(data: data))
+        httpClientRequest.body = .bytes(ByteBuffer(bytes: data))
       }
       httpClientRequest.headers.add(
         name: HTTPHeader.authorization,
@@ -45,7 +44,9 @@
       let response = try await client.execute(httpClientRequest, timeout: .seconds(30))
 
       let data = try await response.body.reduce(into: Data()) { partialResult, byteBuffer in
-        partialResult.append(byteBuffer.getData(at: 0, length: byteBuffer.readableBytes)!)
+        byteBuffer.withUnsafeReadableBytes { buffer in
+          partialResult.append(contentsOf: buffer)
+        }
       }
 
       return HaystackResponse(

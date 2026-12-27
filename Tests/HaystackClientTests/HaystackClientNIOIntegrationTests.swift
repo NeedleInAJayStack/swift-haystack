@@ -6,16 +6,19 @@
   import NIO
   import Testing
 
-  /// To use these tests, run a [Haxall](https://github.com/haxall/haxall) server and set the username and password
-  /// in the `HAYSTACK_USER` and `HAYSTACK_PASSWORD` environment variables
+  /// To use these tests, run a [Haxall](https://github.com/haxall/haxall) server and enable
+  @Suite(.disabled("Integration"))
   struct HaystackClientNIOIntegrationTests {
     private func withClient(_ block: (Client) async throws -> Void) async throws {
+      let host = ProcessInfo.processInfo.environment["HAYSTACK_URL"] ?? "http://localhost:8080/api/"
+      let username = ProcessInfo.processInfo.environment["HAYSTACK_USER"] ?? "su"
+      let password = ProcessInfo.processInfo.environment["HAYSTACK_PASSWORD"] ?? "su"
       let eventLoopGroup = MultiThreadedEventLoopGroup(numberOfThreads: 1)
       let httpClient = HTTPClient(eventLoopGroupProvider: .shared(eventLoopGroup))
       let client = try Client(
-        baseUrl: "http://localhost:8080/api/",
-        username: ProcessInfo.processInfo.environment["HAYSTACK_USER"] ?? "su",
-        password: ProcessInfo.processInfo.environment["HAYSTACK_PASSWORD"] ?? "su",
+        baseUrl: host,
+        username: username,
+        password: password,
         httpClient: httpClient
       )
       try await client.open()
