@@ -58,9 +58,9 @@ public final class HaystackServer: API, Sendable {
 
     public func defs(filter: String?, limit: Haystack.Number?) async throws -> Haystack.Grid {
         let gb = Haystack.GridBuilder()
-        var queryFilter = "def"
+        var queryFilter = try FilterFactory.has("def")
         if let filter = filter {
-            queryFilter += " and (\(filter))"
+            queryFilter = try queryFilter.and(FilterFactory.make(filter))
         }
         let dicts = try await recordStore.read(filter: queryFilter, limit: limit)
         try gb.addRows(dicts)
@@ -69,9 +69,9 @@ public final class HaystackServer: API, Sendable {
 
     public func libs(filter: String?, limit: Haystack.Number?) async throws -> Haystack.Grid {
         let gb = Haystack.GridBuilder()
-        var queryFilter = "lib"
+        var queryFilter = try FilterFactory.has("lib")
         if let filter = filter {
-            queryFilter += " and (\(filter))"
+            queryFilter = try queryFilter.and(FilterFactory.make(filter))
         }
         let dicts = try await recordStore.read(filter: queryFilter, limit: limit)
         try gb.addRows(dicts)
@@ -80,9 +80,9 @@ public final class HaystackServer: API, Sendable {
 
     public func ops(filter: String?, limit: Haystack.Number?) async throws -> Haystack.Grid {
         let gb = Haystack.GridBuilder()
-        var queryFilter = "def and op"
+        var queryFilter = try FilterFactory.has("def").and(FilterFactory.has("op"))
         if let filter = filter {
-            queryFilter += " and (\(filter))"
+            queryFilter = try queryFilter.and(FilterFactory.make(filter))
         }
         let dicts = try await recordStore.read(filter: queryFilter, limit: limit)
         try gb.addRows(dicts)
@@ -91,9 +91,9 @@ public final class HaystackServer: API, Sendable {
 
     public func filetypes(filter: String?, limit: Haystack.Number?) async throws -> Haystack.Grid {
         let gb = Haystack.GridBuilder()
-        var queryFilter = "def and filetype"
+        var queryFilter = try FilterFactory.has("def").and(FilterFactory.has("filetype"))
         if let filter = filter {
-            queryFilter += " and (\(filter))"
+            queryFilter = try queryFilter.and(FilterFactory.make(filter))
         }
         let dicts = try await recordStore.read(filter: queryFilter, limit: limit)
         try gb.addRows(dicts)

@@ -7,3 +7,6 @@ DerivedData/
 .netrc
 .swiftpm/
 Package.resolved
+
+.zed
+.vscode
