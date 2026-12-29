@@ -106,7 +106,7 @@ class ScramClient<Hash: HashFunction> {
 
     private func saltPassword(salt: Data, iterationCount: IterationCount) throws -> Data {
         guard let passwordData = password.data(using: .ascii) else {
-            throw ScramClientError.passwordIsNotAscii(password)
+            throw ScramClientError.passwordIsNotAscii
         }
         var saltData = salt
         saltData.append(contentsOf: [0, 0, 0, 1])
@@ -207,7 +207,7 @@ struct IterationCount {
 enum ScramClientError: Error {
     case authError(String)
     case authMessageIsNotUtf8(String)
-    case passwordIsNotAscii(String)
+    case passwordIsNotAscii
     case serverFirstMessageMissingAttribute(String)
     case serverFirstMessageSaltIsNotBase64Encoded(String)
     case serverFirstMessageIterationCountIsInvalid(String)
