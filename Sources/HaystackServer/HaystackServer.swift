@@ -151,7 +151,8 @@ public final class HaystackServer: API, Sendable {
         let childNavComponent = navPath[parentNavPathIndex + 1]
         // Read children using child component and inferring parent ref tag
         let children = try await recordStore.read(
-            filter: "\(childNavComponent) and \(parentNavComponent)Ref == \(parentId.toZinc())",
+            filter: FilterFactory.has(childNavComponent).and(
+                FilterFactory.eq("\(parentNavComponent)Ref", parentId)),
             limit: nil
         )
         for child in children {
