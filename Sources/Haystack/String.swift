@@ -6,41 +6,41 @@ import Foundation
 ///
 /// [Docs](https://project-haystack.org/doc/docHaystack/Kinds#str)
 extension String: Val {
-  public static var valType: ValType { .Str }
+    public static var valType: ValType { .Str }
 
-  /// Converts to Zinc formatted string.
-  /// See [Zinc Literals](https://project-haystack.org/doc/docHaystack/Zinc#literals)
-  public func toZinc() -> String {
-    let zinc = withZincUnicodeEscaping()
-    return "\"\(zinc)\""
-  }
-
-  func withZincUnicodeEscaping() -> String {
-    var zinc = ""
-    for c in unicodeScalars {
-      if c < " " {
-        switch c {
-        case "\n": zinc.append(#"\n"#)
-        case "\r": zinc.append(#"\r"#)
-        case "\t": zinc.append(#"\t"#)
-        case "\"": zinc.append(#"""#)
-        case "\\": zinc.append(#"\\"#)
-        default: zinc.append(c.haystackUnicodeFormat())
-        }
-      } else {
-        if c.isASCII {
-          zinc.append(c.escaped(asASCII: true))
-        } else {
-          zinc.append(c.haystackUnicodeFormat())
-        }
-      }
+    /// Converts to Zinc formatted string.
+    /// See [Zinc Literals](https://project-haystack.org/doc/docHaystack/Zinc#literals)
+    public func toZinc() -> String {
+        let zinc = withZincUnicodeEscaping()
+        return "\"\(zinc)\""
     }
-    return zinc
-  }
+
+    func withZincUnicodeEscaping() -> String {
+        var zinc = ""
+        for c in unicodeScalars {
+            if c < " " {
+                switch c {
+                case "\n": zinc.append(#"\n"#)
+                case "\r": zinc.append(#"\r"#)
+                case "\t": zinc.append(#"\t"#)
+                case "\"": zinc.append(#"""#)
+                case "\\": zinc.append(#"\\"#)
+                default: zinc.append(c.haystackUnicodeFormat())
+                }
+            } else {
+                if c.isASCII {
+                    zinc.append(c.escaped(asASCII: true))
+                } else {
+                    zinc.append(c.haystackUnicodeFormat())
+                }
+            }
+        }
+        return zinc
+    }
 }
 
 extension Unicode.Scalar {
-  fileprivate func haystackUnicodeFormat() -> String {
-    return "\\u\(String(format: "%04x", value))"
-  }
+    fileprivate func haystackUnicodeFormat() -> String {
+        return "\\u\(String(format: "%04x", value))"
+    }
 }
