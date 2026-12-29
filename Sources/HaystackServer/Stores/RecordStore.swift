@@ -12,6 +12,13 @@ public protocol RecordStore: Sendable {
     func commitAll(diffs: [RecordDiff]) async throws -> [RecordDiff]
 }
 
+extension RecordStore {
+    /// Reads records from the store based on a filter and an optional limit.
+    func read(filter: any Filter, limit: Haystack.Number?) async throws -> [Haystack.Dict] {
+        return try await read(filter: filter.description, limit: limit)
+    }
+}
+
 public struct RecordDiff: Sendable {
     public init(
         id: Haystack.Ref,
