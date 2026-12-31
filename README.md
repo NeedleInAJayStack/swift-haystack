@@ -50,6 +50,15 @@ This contains the
 [Haystack type-system primitives](https://project-haystack.org/doc/docHaystack/Kinds)
 and utilities to interact with them.
 
+#### Serialization formats
+
+Haystack values support the [Haystack JSON v4 format](https://project-haystack.org/doc/docHaystack/Json#v4),
+also known as Hayson, through Swift's `Codable` APIs. The legacy JSON v3 encoding is
+not supported. Zinc is also supported through `ZincReader` and `toZinc()`.
+
+The Haystack client defaults to Zinc and can be configured to use JSON with
+`format: .json`.
+
 ### HaystackClient
 
 This defines the main functionality of Haystack API clients. It should not be imported directly;
