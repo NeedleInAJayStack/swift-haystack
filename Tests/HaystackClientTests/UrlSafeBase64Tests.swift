@@ -12,10 +12,10 @@ struct UrlSafeBase64Tests {
     }
 
     @Test func decodeStandard() throws {
-        #expect("dXNlcg==".decodeBase64Standard() == "user")
+        try #expect("dXNlcg==".decodeBase64Standard() == "user")
     }
 
     @Test func decodeUrlSafe() throws {
-        #expect("dXNlcg".decodeBase64UrlSafe() == "user")
+        try #expect("dXNlcg".decodeBase64UrlSafe() == "user")
     }
 }

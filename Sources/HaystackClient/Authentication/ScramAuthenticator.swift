@@ -77,7 +77,7 @@ struct ScramAuthenticator<Hash: HashFunction>: Authenticator {
         guard firstResponseHash.hash == Hash.self else {
             throw ScramAuthenticatorError.FirstResponseInconsistentHash
         }
-        let serverFirstMessage = firstResponseData.decodeBase64UrlSafe()
+        let serverFirstMessage = try firstResponseData.decodeBase64UrlSafe()
 
         // Client Continuation
         let clientFinalMessage = try scram.clientFinalMessage(
@@ -118,7 +118,7 @@ struct ScramAuthenticator<Hash: HashFunction>: Authenticator {
         guard finalResponseHash.hash == Hash.self else {
             throw ScramAuthenticatorError.SecondResponseInconsistentHash
         }
-        let serverFinalMessage = finalResponseData.decodeBase64UrlSafe()
+        let serverFinalMessage = try finalResponseData.decodeBase64UrlSafe()
         try scram.validate(serverFinalMessage: serverFinalMessage)
         return authToken
     }

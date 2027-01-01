@@ -53,8 +53,8 @@ class ScramClient<Hash: HashFunction> {
         guard let iterationCountString = serverFirstMessageParts["i"] else {
             throw ScramClientError.serverFirstMessageMissingAttribute("i")
         }
-        guard let iterationCount = Int(iterationCountString) else {
-            throw ScramClientError.serverFirstMessageIterationCountIsNotInt(iterationCountString)
+        guard let iterationCount = IterationCount(iterationCountString) else {
+            throw ScramClientError.serverFirstMessageIterationCountIsInvalid(iterationCountString)
         }
 
         guard serverNonce.hasPrefix(clientNonce) else {
@@ -104,9 +104,9 @@ class ScramClient<Hash: HashFunction> {
         }
     }
 
-    private func saltPassword(salt: Data, iterationCount: Int) throws -> Data {
+    private func saltPassword(salt: Data, iterationCount: IterationCount) throws -> Data {
         guard let passwordData = password.data(using: .ascii) else {
-            throw ScramClientError.passwordIsNotAscii(password)
+            throw ScramClientError.passwordIsNotAscii
         }
         var saltData = salt
         saltData.append(contentsOf: [0, 0, 0, 1])
@@ -114,7 +114,7 @@ class ScramClient<Hash: HashFunction> {
         let key = SymmetricKey(data: passwordData)
         var Ui = hmac(key: key, data: saltData)
         var Hi = Ui
-        for _ in 2...iterationCount {
+        for _ in 2...iterationCount.value {
             Ui = hmac(key: key, data: Ui)
             Hi = Data(zip(Hi, Ui).map { $0 ^ $1 })
         }
@@ -188,13 +188,29 @@ func extractNameValuePairs(from fieldsString: String) -> [String: String] {
     return attributes
 }
 
+/// Contains an integer that is guaranteed to be between 2 and 1,000,000 inclusive.
+struct IterationCount {
+    private let _value: Int
+
+    var value: Int {
+        return self._value
+    }
+
+    init?(_ string: String) {
+        guard let count = Int(string), 2 <= count, count <= 1_000_000 else {
+            return nil
+        }
+        self._value = count
+    }
+}
+
 enum ScramClientError: Error {
     case authError(String)
     case authMessageIsNotUtf8(String)
-    case passwordIsNotAscii(String)
+    case passwordIsNotAscii
     case serverFirstMessageMissingAttribute(String)
     case serverFirstMessageSaltIsNotBase64Encoded(String)
-    case serverFirstMessageIterationCountIsNotInt(String)
+    case serverFirstMessageIterationCountIsInvalid(String)
     case serverFirstMessageNonceNotPrefixedByClientNonce
     case serverFinalMessageMissingAttribute(String)
     case serverFinalMessageDoesNotMatchExpected
